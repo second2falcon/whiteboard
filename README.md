@@ -69,6 +69,7 @@ The websocket server reads these environment variables at startup:
 | `NEXTCLOUD_URL` | `http://nextcloud.local` | URL of your Nextcloud. Recordings open and upload boards there, and HTTP requests from browsers, such as the status check of the admin settings, are allowed only from this origin |
 | `PORT` | `3002` | Port the server listens on |
 | `RECORDINGS_DIR` | `/tmp/whiteboard-recordings` in the Docker image | Writable directory for temporary recording files; falls back to the OS temp directory if it is not writable |
+| `RECORDING_CPU_USED` | Chosen by Puppeteer: half the CPU count, at most 8 | VP9 encoder speed of recordings, an integer from `0` to `8`. Higher values encode faster at a lower quality for the same file size. Raise it when stopping a recording takes long on a small host. Other values are ignored with a warning. Takes effect with a Puppeteer release that supports the `cpuUsed` screencast option |
 | `RECORDING_DISCONNECT_GRACE_MS` | `5000` | Time in milliseconds before a recording stops after the recorder disconnects |
 | `RECORDING_ENABLED` | `true` | Set to `false` on every node to turn recording off: the server never starts Chromium and boards show no recording item |
 | `REDIS_URL` | `redis://localhost:6379` | Redis connection URL when `STORAGE_STRATEGY` is `redis`, in the form `redis://[username:password@]host[:port][/database_number]` |

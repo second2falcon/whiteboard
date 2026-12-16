@@ -49,6 +49,26 @@ function readJwtSecretFile() {
 	return jwtSecretFromFile
 }
 
+/**
+ * Parse RECORDING_CPU_USED, the VP9 encoder speed of recordings. Unset, empty and invalid values
+ * give undefined, so Puppeteer keeps its own default; an invalid value is reported.
+ *
+ * @param {string|undefined} value Value of the environment variable
+ * @return {number|undefined} An integer from 0 to 8, or undefined
+ */
+function parseRecordingCpuUsed(value) {
+	// Number('') is 0, so an empty value must not reach Number()
+	if (value === undefined || value.trim() === '') {
+		return undefined
+	}
+	const cpuUsed = Number(value)
+	if (Number.isInteger(cpuUsed) && cpuUsed >= 0 && cpuUsed <= 8) {
+		return cpuUsed
+	}
+	console.warn(`[Config] Ignoring invalid RECORDING_CPU_USED=${value}, expected an integer from 0 to 8`)
+	return undefined
+}
+
 const Config = {
 	IS_TEST_ENV: process.env.NODE_ENV === 'test',
 
@@ -123,6 +143,7 @@ const Config = {
 	RECORDING_DISCONNECT_GRACE_MS: Number.isFinite(Number(process.env.RECORDING_DISCONNECT_GRACE_MS))
 		? Number(process.env.RECORDING_DISCONNECT_GRACE_MS)
 		: DEFAULT_RECORDING_DISCONNECT_GRACE_MS,
+	RECORDING_CPU_USED: parseRecordingCpuUsed(process.env.RECORDING_CPU_USED),
 
 	// Chrome detection for puppeteer-core
 	get CHROME_EXECUTABLE_PATH() {

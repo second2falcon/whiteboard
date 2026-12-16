@@ -343,7 +343,11 @@ export default class RecordingService extends EventEmitter {
 			})
 
 			// Start browser-based recording
-			session.mediaRecorder = await page.screencast({ path: outputPath })
+			// Without cpuUsed, Puppeteer picks the encoder speed from the CPU count
+			session.mediaRecorder = await page.screencast({
+				path: outputPath,
+				...(Config.RECORDING_CPU_USED !== undefined && { cpuUsed: Config.RECORDING_CPU_USED }),
+			})
 			session.captureStartedAt = Date.now()
 
 			// Update status

@@ -71,6 +71,7 @@ vi.mock('puppeteer-core', () => ({
 }))
 
 const { default: RecordingService } = await import('../../websocket_server/Services/RecordingService.js')
+const { default: Config } = await import('../../websocket_server/Utilities/ConfigUtility.js')
 
 async function startedRecorder() {
 	const recorder = new RecordingService()
@@ -82,6 +83,28 @@ async function startedRecorder() {
 describe('RecordingService', () => {
 	afterEach(() => {
 		vi.useRealTimers()
+		Config.RECORDING_CPU_USED = undefined
+	})
+
+	it('leaves the encoder speed to Puppeteer when RECORDING_CPU_USED is not set', async () => {
+		const { page } = await startedRecorder()
+
+		expect(page.screencast).toHaveBeenCalledOnce()
+		expect(page.screencast.mock.calls[0][0]).not.toHaveProperty('cpuUsed')
+	})
+
+	it('passes RECORDING_CPU_USED to the screencast as cpuUsed', async () => {
+		Config.RECORDING_CPU_USED = 8
+		const { page } = await startedRecorder()
+
+		expect(page.screencast).toHaveBeenCalledWith(expect.objectContaining({ cpuUsed: 8 }))
+	})
+
+	it('passes a RECORDING_CPU_USED of 0 too', async () => {
+		Config.RECORDING_CPU_USED = 0
+		const { page } = await startedRecorder()
+
+		expect(page.screencast).toHaveBeenCalledWith(expect.objectContaining({ cpuUsed: 0 }))
 	})
 
 	it('keeps the page repainting before the screencast starts', async () => {
